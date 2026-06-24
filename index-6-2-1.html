@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отзывы о Матвее</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer onerror="window.__supabaseLoadFailed=true"></script>
+<style>
+  :root{
+    --ink:        #0d0907;
+    --ink-soft:   #1c1209;
+    --paper:      #f0e8df;
+    --paper-dark: #e0d0c4;
+    --brown:      #4a2c10;
+    --caramel:    #8b5e3c;
+    --blush:      #e8b4c0;
+    --blush-pale: #f5dde4;
+    --rose:       #c97b8f;
+    --cream:      #faf4ee;
+    --muted:      #7a6055;
+    --line:       rgba(74,44,16,0.15);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── texture overlay ── */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity:1;
+  }
+
+  /* ── floating bg ── */
+  .bg-float{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .bg-float span{
+    position:absolute;font-size:20px;opacity:0.045;
+    animation:floatUp linear infinite;user-select:none;
+  }
+  @keyframes floatUp{
+    0%  {transform:translateY(0) rotate(-5deg); opacity:.045;}
+    50% {transform:translateY(-20px) rotate(5deg); opacity:.07;}
+    100%{transform:translateY(0) rotate(-5deg); opacity:.045;}
+  }
+
+  /* ── HEADER: split layout ── */
+  header{
+    position:relative; z-index:2;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    min-height:340px;
+    border-bottom: 2px solid var(--brown);
+    overflow:hidden;
+  }
+  .header-left{
+    background: var(--ink);
+    padding: 56px 40px 48px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    position:relative;
+    overflow:hidden;
+  }
+  /* subtle radial glow */
+  .header-left::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background: radial-gradient(ellipse at 80% 20%, rgba(232,180,192,0.07), transparent 60%);
+  }
+  .cat-stamp{
+    font-size:64px; line-height:1;
+    margin-bottom:20px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+    display:inline-block;
+  }
+  .header-left h1{
+    font-family:'Playfair Display', serif;
+    font-size: clamp(26px, 3.5vw, 42px);
+    font-weight:700;
+    color:var(--cream);
+    line-height:1.15;
+    letter-spacing:-0.01em;
+  }
+  .header-left h1 em{
+    font-style:italic;
+    color:var(--blush);
+    font-weight:400;
+  }
+  .header-tagline{
+    margin-top:12px;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    display:flex; align-items:center; gap:8px;
+  }
+  .header-tagline::before{content:""; display:inline-block; width:24px; height:1px; background:var(--caramel);}
+
+  .header-right{
+    background: var(--blush-pale);
+    padding: 48px 36px;
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+    position:relative;
+    border-left:2px solid var(--brown);
+  }
+  /* decorative bow corner */
+  .header-right::after{
+    content:"🎀";
+    position:absolute; top:18px; right:22px;
+    font-size:28px; opacity:.4;
+  }
+
+  .avatar-wrap{
+    width:100px; height:100px; border-radius:4px;
+    overflow:hidden;
+    border:2px solid var(--brown);
+    box-shadow: 4px 4px 0 var(--brown);
+    margin-bottom:22px;
+  }
+  .avatar-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+
+  .stats-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%;
+  }
+  .stat-box{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:12px 14px;
+    position:relative;
+    box-shadow: 2px 2px 0 var(--paper-dark);
+  }
+  .stat-box .num{
+    font-family:'Playfair Display', serif;
+    font-size:28px; font-weight:700;
+    color:var(--brown);
+    line-height:1;
+  }
+  .stat-box .lbl{
+    font-size:10px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* ── MAIN wrapper ── */
+  main{
+    position:relative; z-index:2;
+    max-width:900px; width:100%; margin:0 auto;
+    padding:56px 24px 100px;
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    grid-template-rows: auto auto 1fr;
+    gap:0 40px;
+  }
+
+  /* ── FORM: left column ── */
+  .form-col{
+    grid-column:1; grid-row:1;
+  }
+  .section-eyebrow{
+    font-size:10px; text-transform:uppercase; letter-spacing:.14em;
+    color:var(--rose);
+    margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-eyebrow::after{content:""; flex:1; height:1px; background:var(--line);}
+
+  .form-card{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:28px;
+    box-shadow: 3px 3px 0 var(--paper-dark);
+    position:relative;
+  }
+  /* cat ear top-left corner */
+  .form-card::before{
+    content:"🐱";
+    position:absolute; top:-14px; left:20px;
+    font-size:22px;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+  }
+
+  label{
+    display:block; font-size:11px; color:var(--muted);
+    margin-bottom:5px;
+    text-transform:uppercase; letter-spacing:.08em; font-weight:500;
+  }
+  input[type=text], textarea{
+    width:100%;
+    background:#fff;
+    border:1px solid var(--line);
+    border-bottom: 2px solid var(--brown);
+    color:var(--ink);
+    border-radius:2px;
+    padding:10px 12px;
+    font-size:14px;
+    font-family:'Inter', sans-serif;
+    resize:vertical;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus, textarea:focus{
+    outline:none;
+    border-color:var(--caramel);
+    box-shadow:0 0 0 3px rgba(139,94,60,0.12);
+  }
+  .field{margin-bottom:18px;}
+
+  /* ── STARS ── */
+  .rating-row{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .stars{display:flex;gap:2px;cursor:pointer;}
+  .star{
+    font-size:24px; color:var(--paper-dark);
+    transition:color .1s, transform .1s;
+    user-select:none;
+  }
+  .star.active{color:var(--caramel); text-shadow:0 0 8px rgba(139,94,60,.35);}
+  .star:hover{transform:scale(1.15);}
+  .rating-label{font-size:12px; color:var(--muted); font-style:italic;}
+
+  /* ── SUBMIT ── */
+  button.submit{
+    background: var(--ink);
+    color:var(--cream);
+    border:2px solid var(--ink);
+    font-weight:600;
+    font-size:13px;
+    padding:11px 26px;
+    border-radius:2px;
+    cursor:pointer;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    transition: background .15s, color .15s, transform .1s;
+    box-shadow: 3px 3px 0 var(--brown);
+  }
+  button.submit:hover{
+    background:var(--brown);
+    border-color:var(--brown);
+    transform:translate(-1px,-1px);
+    box-shadow:4px 4px 0 var(--ink);
+  }
+  button.submit:active{transform:translate(1px,1px); box-shadow:2px 2px 0 var(--brown);}
+
+  .error{color:var(--rose); font-size:12px; margin-top:8px; display:none; font-style:italic;}
+
+  .config-banner{
+    background:rgba(139,94,60,0.08);
+    border:1px solid rgba(139,94,60,0.25);
+    color:var(--caramel);
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:2px;
+    margin-bottom:20px;
+    grid-column:1/-1;
+  }
+
+  /* ── SIDEBAR (right column) ── */
+  .sidebar-col{
+    grid-column:2; grid-row:1/4;
+  }
+  .sidebar-sticky{
+    position:sticky; top:32px;
+  }
+  .sidebar-note{
+    background:var(--ink);
+    color:var(--cream);
+    border-radius:3px;
+    padding:24px;
+    margin-bottom:24px;
+    position:relative;
+    box-shadow:3px 3px 0 var(--brown);
+  }
+  .sidebar-note p{
+    font-family:'Playfair Display', serif;
+    font-style:italic;
+    font-size:15px;
+    line-height:1.6;
+    color:var(--blush-pale);
+  }
+  .sidebar-note .paw{
+    font-size:28px; margin-bottom:12px; display:block; opacity:.7;
+  }
+  .sidebar-note::after{
+    content:"🎀";
+    position:absolute; bottom:14px; right:16px;
+    font-size:18px; opacity:.3;
+  }
+
+  /* ── REVIEWS list ── */
+  .reviews-col{
+    grid-column:1; grid-row:2/4;
+    margin-top:40px;
+  }
+  .reviews-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:20px;
+  }
+  .sort-select{
+    background:transparent; color:var(--caramel);
+    border:1px solid var(--line); border-radius:2px;
+    font-size:12px; cursor:pointer; padding:4px 8px;
+    font-family:'Inter', sans-serif;
+  }
+
+  /* ── review card as "paper note" ── */
+  .review{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-left: 3px solid var(--blush);
+    border-radius:2px;
+    padding:18px 20px 16px 20px;
+    margin-bottom:12px;
+    position:relative;
+    box-shadow:2px 2px 0 var(--paper-dark);
+    animation: noteIn .3s ease;
+    transition:box-shadow .15s, transform .15s;
+  }
+  .review:hover{
+    box-shadow:3px 3px 0 var(--caramel);
+    transform:translateY(-1px);
+  }
+  /* paw mark */
+  .review::after{
+    content:"🐾";
+    position:absolute; right:14px; bottom:10px;
+    font-size:11px; opacity:.15; user-select:none;
+  }
+  @keyframes noteIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .review-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+  .review-author{
+    font-family:'Playfair Display', serif;
+    font-weight:700; color:var(--brown); font-size:15px;
+  }
+  .review-date{font-size:10px; color:var(--muted); letter-spacing:.04em; padding-top:3px;}
+  .review-stars{color:var(--caramel); font-size:12px; letter-spacing:3px; margin-bottom:8px;}
+  .review-text{font-size:13.5px; line-height:1.6; color:#3a2415;}
+
+  .empty{
+    text-align:center; color:var(--muted); font-size:14px; padding:48px 0;
+    font-style:italic;
+  }
+  .loading{text-align:center; color:var(--muted); font-size:13px; padding:24px 0; font-style:italic;}
+
+  /* ── FOOTER ── */
+  footer{
+    position:relative; z-index:2;
+    text-align:center; padding:28px 24px;
+    font-size:11px; color:var(--muted);
+    border-top:2px solid var(--brown);
+    background:var(--ink);
+    color:rgba(240,232,223,0.4);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    letter-spacing:.06em; text-transform:uppercase;
+  }
+  footer::before{content:"🎀"; font-size:11px; opacity:.4;}
+  footer::after{content:"🐱"; font-size:11px; opacity:.4;}
+
+  ::placeholder{color:#b8a090;}
+
+  /* ── MOBILE ── */
+  @media(max-width:700px){
+    header{grid-template-columns:1fr;}
+    .header-right{border-left:none; border-top:2px solid var(--brown);}
+    main{grid-template-columns:1fr; grid-template-rows:auto;}
+    .sidebar-col{grid-column:1; grid-row:auto; margin-bottom:32px;}
+    .sidebar-sticky{position:static;}
+    .reviews-col{grid-column:1; margin-top:0;}
+    .header-left{padding:40px 24px 36px;}
+    .header-right{padding:32px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-float" id="bgFloat"></div>
+
+<!-- HEADER: split panel -->
+<header>
+  <div class="header-left">
+    <span class="cat-stamp">🐱</span>
+    <h1>Отзывы<br>о <em>Матвее</em></h1>
+    <p class="header-tagline">Честные слова от тех, кто его знает</p>
+  </div>
+  <div class="header-right">
+    <div class="avatar-wrap"><img src="avatar.jpg" alt="Матвей"></div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="num" id="statCount">0</div>
+        <div class="lbl">Отзывов</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="statAvg">—</div>
+        <div class="lbl">Рейтинг</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Config banner spans full width -->
+  <div id="configBanner" class="config-banner" style="display:none;">
+    ⚠ База не подключена. Отзывы сохраняются только в этом браузере. Укажите SUPABASE_URL и SUPABASE_KEY в коде.
+  </div>
+
+  <!-- FORM: left -->
+  <div class="form-col">
+    <div class="section-eyebrow">Оставить отзыв</div>
+    <section class="form-card">
+      <div class="field">
+        <label for="name">Ваше имя</label>
+        <input type="text" id="name" placeholder="Как вас зовут?" maxlength="40">
+      </div>
+      <div class="field">
+        <label for="text">Отзыв</label>
+        <textarea id="text" rows="4" placeholder="Что думаете о Матвее?" maxlength="600"></textarea>
+      </div>
+      <div class="rating-row">
+        <div class="stars" id="stars">
+          <span class="star" data-v="1">★</span>
+          <span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span>
+          <span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+        <span class="rating-label" id="ratingLabel">Поставьте оценку</span>
+      </div>
+      <div class="error" id="errorMsg"></div>
+      <button class="submit" id="submitBtn">Опубликовать отзыв</button>
+    </section>
+  </div>
+
+  <!-- SIDEBAR: right -->
+  <aside class="sidebar-col">
+    <div class="sidebar-sticky">
+      <div class="sidebar-note">
+        <span class="paw">🐾</span>
+        <p>«Каждый отзыв — маленькая история. Спасибо, что нашли время написать.»</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- REVIEWS: left, below form -->
+  <div class="reviews-col">
+    <div class="section-eyebrow" style="margin-bottom:16px;">Все отзывы</div>
+    <div class="reviews-head">
+      <span></span>
+      <select class="sort-select" id="sortSelect">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+        <option value="high">Высокий рейтинг</option>
+        <option value="low">Низкий рейтинг</option>
+      </select>
+    </div>
+    <div id="reviewsList"></div>
+  </div>
+
+</main>
+
+<footer>Страница отзывов · хранение локально в вашем браузере</footer>
+
+<script>
+(function(){
+  const wrap = document.getElementById('bgFloat');
+  const icons = ['🐱','🎀','🐾','🐱','🎀','🐾'];
+  for(let i=0;i<14;i++){
+    const el=document.createElement('span');
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.left=Math.random()*100+'%';
+    el.style.top=Math.random()*100+'%';
+    el.style.fontSize=(14+Math.random()*18)+'px';
+    el.style.animationDuration=(7+Math.random()*9)+'s';
+    el.style.animationDelay=-(Math.random()*10)+'s';
+    el.style.opacity=(0.03+Math.random()*0.04).toFixed(2);
+    wrap.appendChild(el);
+  }
+})();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+  // ====== НАСТРОЙКА БАЗЫ ДАННЫХ (Supabase) ======
+  const SUPABASE_URL = '';
+  const SUPABASE_KEY = '';
+  const SITE_ID = 'matvey';
+  // ================================================
+
+  const STORAGE_KEY = 'reviews_' + SITE_ID;
+  let rating = 0;
+  let supabase = null;
+  let useSupabase = false;
+
+  try{
+    if (SUPABASE_URL && SUPABASE_KEY && window.supabase && typeof window.supabase.createClient === 'function') {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      useSupabase = true;
+    }
+  } catch(e){ console.error('Supabase init failed:', e); useSupabase = false; }
+
+  if(!useSupabase){
+    const banner = document.getElementById('configBanner');
+    if(banner) banner.style.display = 'block';
+  }
+
+  let memoryList = null;
+  let localStorageBroken = false;
+
+  function loadLocal(){
+    if(localStorageBroken) return memoryList || [];
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e){ localStorageBroken=true; return memoryList||[]; }
+  }
+  function saveLocal(list){
+    if(localStorageBroken){ memoryList=list; return; }
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    catch(e){ localStorageBroken=true; memoryList=list; }
+  }
+
+  async function fetchReviews(){
+    if(useSupabase){
+      try{
+        const { data, error } = await supabase
+          .from('reviews').select('*')
+          .eq('site_id', SITE_ID)
+          .order('created_at', { ascending: false });
+        if(error){ console.error('Supabase select error:', error); return []; }
+        return data.map(r=>({ id:r.id, name:r.name, text:r.text, rating:r.rating, date:r.created_at }));
+      } catch(e){ console.error('Supabase fetch failed:', e); return []; }
+    } else { return loadLocal(); }
+  }
+
+  async function addReview(name, text, rating){
+    if(useSupabase){
+      const { error } = await supabase.from('reviews').insert([{ site_id:SITE_ID, name, text, rating }]);
+      if(error){ console.error('Supabase insert error:', error); throw new Error(error.message||'Ошибка базы данных'); }
+    } else {
+      const list = loadLocal();
+      list.push({ id:Date.now(), name, text, rating, date:new Date().toISOString() });
+      saveLocal(list);
+    }
+  }
+
+  const starsEl = document.getElementById('stars');
+  const ratingLabel = document.getElementById('ratingLabel');
+  const labels = ['','Плохо','Так себе','Нормально','Хорошо','Отлично'];
+
+  starsEl.addEventListener('click', (e)=>{
+    const star = e.target.closest('.star');
+    if(!star) return;
+    rating = parseInt(star.dataset.v);
+    renderStars();
+  });
+  function renderStars(){
+    document.querySelectorAll('#stars .star').forEach(s=>{
+      s.classList.toggle('active', parseInt(s.dataset.v) <= rating);
+    });
+    ratingLabel.textContent = rating ? labels[rating] : 'Поставьте оценку';
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', async ()=>{
+    const nameInput = document.getElementById('name');
+    const textInput = document.getElementById('text');
+    const name = nameInput.value.trim();
+    const text = textInput.value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    const btn = document.getElementById('submitBtn');
+
+    if(!name || !text || !rating){
+      errorMsg.textContent = 'Заполните имя, текст отзыва и поставьте оценку.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+    errorMsg.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Публикация...';
+
+    try{
+      await addReview(name, text, rating);
+      nameInput.value = ''; textInput.value = '';
+      rating = 0; renderStars();
+      await renderReviews();
+    } catch(e){
+      console.error('Ошибка при сохранении отзыва:', e);
+      errorMsg.textContent = 'Не удалось сохранить отзыв: ' + (e&&e.message ? e.message : 'неизвестная ошибка');
+      errorMsg.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Опубликовать отзыв';
+    }
+  });
+
+  function formatDate(iso){
+    const d = new Date(iso);
+    return d.toLocaleDateString('ru-RU', {day:'numeric', month:'short', year:'numeric'});
+  }
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  let cachedList = [];
+
+  async function renderReviews(){
+    const container = document.getElementById('reviewsList');
+    container.innerHTML = '<div class="loading">Загрузка отзывов…</div>';
+    cachedList = await fetchReviews();
+    applySortAndRender();
+  }
+
+  function applySortAndRender(){
+    const sort = document.getElementById('sortSelect').value;
+    let sorted = [...cachedList];
+    if(sort==='new')  sorted.sort((a,b)=> new Date(b.date)-new Date(a.date));
+    if(sort==='old')  sorted.sort((a,b)=> new Date(a.date)-new Date(b.date));
+    if(sort==='high') sorted.sort((a,b)=>b.rating-a.rating);
+    if(sort==='low')  sorted.sort((a,b)=>a.rating-b.rating);
+
+    const container = document.getElementById('reviewsList');
+    container.innerHTML = '';
+
+    if(sorted.length===0){
+      container.innerHTML = '<div class="empty">Пока нет отзывов. Будьте первым 🐾</div>';
+    } else {
+      sorted.forEach(r=>{
+        const div = document.createElement('div');
+        div.className = 'review';
+        div.innerHTML = `
+          <div class="review-top">
+            <span class="review-author">${escapeHtml(r.name)}</span>
+            <span class="review-date">${formatDate(r.date)}</span>
+          </div>
+          <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          <div class="review-text">${escapeHtml(r.text)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('statCount').textContent = cachedList.length;
+    if(cachedList.length){
+      const avg = (cachedList.reduce((s,r)=>s+r.rating,0)/cachedList.length).toFixed(1);
+      document.getElementById('statAvg').textContent = avg;
+    } else {
+      document.getElementById('statAvg').textContent = '—';
+    }
+  }
+
+  document.getElementById('sortSelect').addEventListener('change', applySortAndRender);
+
+  renderStars();
+  renderReviews();
+});
+</script>
+</body>
+</html>
